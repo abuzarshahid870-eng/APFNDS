@@ -1,22 +1,13 @@
-import os
-from dotenv import load_dotenv
-from transformers import pipeline
+
 from bs4 import BeautifulSoup
 from urllib.parse import urlparse
 import requests
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from flask_sqlalchemy import SQLAlchemy
-import re
-load_dotenv()
 
-HF_TOKEN = os.getenv("HF_TOKEN")
-news_classifier = pipeline(
-    "text-classification",
-    model="zodumair/sifta-fake-news-detector",
-    truncation=True,
-    max_length=256
-)
+
 app = Flask(__name__)
 CORS(app)
 
@@ -144,6 +135,8 @@ def history():
         for record in records
     ])
 
+
+# Check News URL API
 @app.route("/api/check-url", methods=["POST"])
 def check_url():
 
@@ -226,41 +219,6 @@ def check_url():
             "error": "Unable to fetch this article. Check the URL and try again."
         }), 400
 
-
-@app.route("/api/ai-check", methods=["POST"])
-def ai_check():
-    data = request.get_json(silent=True) or {}
-    news_text = data.get("news_text", "").strip()
-
-    if not news_text:
-        return jsonify({"error": "Please enter news text"}), 400
-
-    try:
-        prediction = news_classifier(news_text)[0]
-
-        label = prediction["label"].upper()
-        confidence = round(prediction["score"] * 100, 2)
-
-        verdict = (
-            "Potentially Fake" if label == "FAKE"
-            else "Likely Real"
-        )
-
-        return jsonify({
-            "result": verdict,
-            "label": label,
-            "confidence": confidence,
-            "message": (
-                "AI prediction based on learned text patterns. "
-                "This is not independent fact verification."
-            )
-        })
-
-    except Exception:
-        app.logger.exception("Local AI analysis failed")
-        return jsonify({
-            "error": "AI model analysis failed."
-        }), 500
 
 # Start Server
 if __name__ == "__main__":

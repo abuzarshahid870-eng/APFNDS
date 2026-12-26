@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import {
   Search,
@@ -6,7 +5,7 @@ import {
   AlertTriangle,
   Link as LinkIcon
 } from "lucide-react";
-import API, { aiCheckNews } from "../services/api";
+import API from "../services/api";
 
 function NewsChecker() {
   const [news, setNews] = useState("");
@@ -16,9 +15,6 @@ function NewsChecker() {
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  const [aiResult, setAiResult] = useState(null);
-  const [aiLoading, setAiLoading] = useState(false);
 
   // Basic rule-based news checking
   const checkNews = async () => {
@@ -62,30 +58,6 @@ function NewsChecker() {
     }
   };
 
-  // AI news checking
-  const handleAICheck = async () => {
-    if (!news.trim()) {
-      alert("Please enter news text first.");
-      return;
-    }
-
-    setAiLoading(true);
-    setAiResult(null);
-    setError("");
-
-    try {
-      const data = await aiCheckNews(news);
-      setAiResult(data);
-    } catch (err) {
-      setError(
-        err.response?.data?.error ||
-        "AI analysis failed."
-      );
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
   return (
     <div className="page-container">
       <h1>Check News</h1>
@@ -100,7 +72,6 @@ function NewsChecker() {
           onChange={(e) => {
             setMode(e.target.value);
             setResult(null);
-            setAiResult(null);
             setError("");
           }}
         >
@@ -156,16 +127,6 @@ function NewsChecker() {
           {loading ? "Analysing..." : "Analyse News"}
         </button>
 
-        {mode === "text" && (
-          <button
-            onClick={handleAICheck}
-            disabled={aiLoading}
-            className="check-button"
-          >
-            {aiLoading ? "Analysing with AI..." : "AI Check"}
-          </button>
-        )}
-
       </div>
 
       {error && (
@@ -174,7 +135,6 @@ function NewsChecker() {
         </div>
       )}
 
-      {/* Rule-based result */}
       {result && (
         <div className="result-card">
 
@@ -205,46 +165,6 @@ function NewsChecker() {
 
           <small>
             Basic rule-based demonstration, not a verified fact-check.
-          </small>
-        </div>
-      )}
-
-      {/* Professional AI result */}
-      {aiResult && (
-        <div
-          className={`result-card ${
-            aiResult.label === "FAKE" ? "ai-fake" : "ai-real"
-          }`}
-        >
-          <h2>AI Analysis Result</h2>
-
-          <h3>
-            {aiResult.label === "FAKE" ? "⚠️" : "🛡️"}{" "}
-            {aiResult.result}
-          </h3>
-
-          <p>
-            <strong>Label:</strong> {aiResult.label}
-          </p>
-
-          <p>
-            <strong>Confidence:</strong> {aiResult.confidence}%
-          </p>
-
-          <div className="confidence-bar">
-            <div
-              className="confidence-fill"
-              style={{
-                width: `${Math.max(0, Math.min(100, Number(aiResult.confidence) || 0))}%`
-              }}
-            />
-          </div>
-
-          <p>{aiResult.message}</p>
-
-          <small>
-            AI predictions are based on learned text patterns and are
-            not independent fact verification.
           </small>
         </div>
       )}
